@@ -682,6 +682,107 @@ html[data-theme="light"] .error{color:#a32132!important}
 .net-total b{color:#d8ccff;font-family:"Manrope","Vazirmatn",sans-serif;font-size:13px}
 html[data-theme="light"] .net-total{color:#777184}
 html[data-theme="light"] .net-total b{color:#6541b5}
+
+/* Complete light-theme pass: remove remaining dark surfaces and improve contrast */
+html[data-theme="light"]{
+ color-scheme:light;
+ --bg:#f4f6fa;--paper:#ffffff;--ink:#172033;--muted:#4b5567;
+ --line:#d5dbe5;--dark:#edf1f6;--gold:#80551b;--gold2:#f3e5ce;
+ --green:#245c43;--shadow:0 12px 34px #17203312;
+}
+html[data-theme="light"],html[data-theme="light"] body{background:#f4f6fa!important;color:#172033!important}
+html[data-theme="light"] body{background-image:none!important}
+html[data-theme="light"] .app{background:none!important}
+html[data-theme="light"] .top{background:#fff!important;border-color:#d5dbe5!important}
+html[data-theme="light"] .brandname,html[data-theme="light"] .welcome h1,
+html[data-theme="light"] .welcome p,html[data-theme="light"] .wizardhead h2,
+html[data-theme="light"] .field label,html[data-theme="light"] .yarnfield label,
+html[data-theme="light"] .systemtitle,html[data-theme="light"] .wizardpage,
+html[data-theme="light"] .card,html[data-theme="light"] .card p,
+html[data-theme="light"] .yarnhead,html[data-theme="light"] .yarn-group-title,
+html[data-theme="light"] .breakdown h3,html[data-theme="light"] .sentence,
+html[data-theme="light"] .helpitem,html[data-theme="light"] .helpitem strong,
+html[data-theme="light"] .modal,html[data-theme="light"] .modalhead h2{color:#172033!important}
+html[data-theme="light"] .tag,html[data-theme="light"] .welcome-index,
+html[data-theme="light"] .welcome-specs small,html[data-theme="light"] .welcome p,
+html[data-theme="light"] .modalintro,html[data-theme="light"] .wizardpage p,
+html[data-theme="light"] .hint,html[data-theme="light"] .footer,
+html[data-theme="light"] .yarn-group-subtitle,html[data-theme="light"] .helpitem p,
+html[data-theme="light"] .gw-report-title p{color:#526075!important}
+html[data-theme="light"] .welcome,html[data-theme="light"] .wizard,
+html[data-theme="light"] .card,html[data-theme="light"] .yarn,
+html[data-theme="light"] .breakdown,html[data-theme="light"] .modal,
+html[data-theme="light"] #helpOverlay .modal,html[data-theme="light"] .helpitem{
+ background:#fff!important;color:#172033!important;border-color:#d5dbe5!important;
+ box-shadow:0 8px 24px #1720330b!important
+}
+html[data-theme="light"] .wizardhead,html[data-theme="light"] .modalhead,
+html[data-theme="light"] #helpOverlay .modalhead{background:#f8fafc!important;border-color:#d5dbe5!important}
+html[data-theme="light"] .field input,html[data-theme="light"] .field select,
+html[data-theme="light"] .yarnfields input,html[data-theme="light"] .yarnfields select,
+html[data-theme="light"] .native-unit,html[data-theme="light"] .unit-trigger{
+ background:#fff!important;color:#172033!important;border:1px solid #b9c3d1!important;
+}
+html[data-theme="light"] .field input::placeholder,
+html[data-theme="light"] .yarnfields input::placeholder{color:#68758a!important;opacity:1}
+html[data-theme="light"] .yarnfields select option{background:#fff!important;color:#172033!important}
+html[data-theme="light"] .unit-picker .unit-menu,
+html[data-theme="light"] .unit-menu{background:#fff!important;color:#172033!important;border:1px solid #c5ceda!important;box-shadow:0 12px 30px #17203320!important}
+html[data-theme="light"] .unit-picker .unit-option,
+html[data-theme="light"] .unit-option{background:#fff!important;color:#172033!important}
+html[data-theme="light"] .unit-picker .unit-option:hover,
+html[data-theme="light"] .unit-picker .unit-option.selected,
+html[data-theme="light"] .unit-option:active,
+html[data-theme="light"] .unit-option.selected{background:#eee9f8!important;color:#563b91!important}
+html[data-theme="light"] .primary{background:#80551b!important;color:#fff!important;border-color:#80551b!important}
+html[data-theme="light"] .secondary,html[data-theme="light"] .helpbtn,
+html[data-theme="light"] .iconbtn,html[data-theme="light"] .gw-theme-toggle{
+ background:#eef1f5!important;color:#243247!important;border-color:#c5ceda!important
+}
+html[data-theme="light"] .wizardnav{background:#fff!important;border-color:#d5dbe5!important}
+html[data-theme="light"] .wizardnav button{color:#243247}
+html[data-theme="light"] .stepdot{background:#dce2eb!important}
+html[data-theme="light"] .stepdot.active{background:#80551b!important;box-shadow:none!important}
+html[data-theme="light"] .welcome-specs{background:#dce2eb!important;border-color:#dce2eb!important}
+html[data-theme="light"] .welcome-specs>div{background:#fff!important}
+html[data-theme="light"] .welcome-specs b{color:#26364b!important}
+html[data-theme="light"] .yarn-qty-control{background:#eef1f5!important;border-color:#c5ceda!important}
+html[data-theme="light"] .yarn-qty-control button{background:#fff!important;color:#243247!important;border-color:#b9c3d1!important}
+html[data-theme="light"] .yarn-qty-value{color:#172033!important}
+html[data-theme="light"] .yarn-add-btn{background:#eef1f5!important;color:#243247!important;border-color:#b9c3d1!important}
+html[data-theme="light"] .yarn-remove-btn{background:#fff!important;color:#8b2635!important;border-color:#d7aeb5!important}
+html[data-theme="light"] .yarn-group-footer{background:transparent!important;border-color:#d5dbe5!important}
+html[data-theme="light"] .note,html[data-theme="light"] .sentence{
+ background:#f4f1e9!important;color:#3d3426!important;border-color:#ddd2bb!important
+}
+html[data-theme="light"] .note *,html[data-theme="light"] .sentence strong{color:#3d3426!important}
+html[data-theme="light"] .resulttop{background:#263449!important;color:#fff!important;border-color:#52647d!important}
+html[data-theme="light"] .resulttop small,html[data-theme="light"] .resulttop p,
+html[data-theme="light"] .resulttop .total,html[data-theme="light"] .resulttop .net-total,
+html[data-theme="light"] .resulttop .net-total b{color:#fff!important}
+html[data-theme="light"] .breakdown .item{color:#344054!important;border-color:#e1e5eb!important}
+html[data-theme="light"] .breakdown .item b{color:#172033!important}
+html[data-theme="light"] .error{color:#a32132!important}
+html[data-theme="light"] .overlay{background:#17203366!important}
+html[data-theme="light"] .close{background:#eef1f5!important;color:#243247!important;border-color:#c5ceda!important}
+html[data-theme="light"] .intro-screen,html[data-theme="light"] .gw-intro{
+ background:#f4f6fa!important;color:#172033!important
+}
+html[data-theme="light"] .intro-word,html[data-theme="light"] .gw-intro-name{color:#172033!important}
+html[data-theme="light"] .intro-caption,html[data-theme="light"] .gw-intro-sub,
+html[data-theme="light"] .gw-intro-skip{color:#526075!important}
+html[data-theme="light"] .gw-intro-skip{background:#fff!important;border-color:#c5ceda!important}
+html[data-theme="light"] .intro-line,html[data-theme="light"] .gw-intro-rule{background:#dce2eb!important}
+html[data-theme="light"] #gw-report-screen{background:#f4f6fa!important;color:#172033!important}
+html[data-theme="light"] .gw-report-head,html[data-theme="light"] .gw-report-preview,
+html[data-theme="light"] .gw-report-meta{background:#fff!important;color:#172033!important;border-color:#d5dbe5!important}
+html[data-theme="light"] .gw-report-head small,html[data-theme="light"] .gw-report-title p,
+html[data-theme="light"] .gw-report-meta span,html[data-theme="light"] #gw-report-status{color:#526075!important}
+html[data-theme="light"] .gw-report-title h1{color:#172033!important}
+html[data-theme="light"] .gw-report-meta strong{color:#563b91!important}
+html[data-theme="light"] .gw-report-actions .gw-report-share,
+html[data-theme="light"] .gw-report-back{background:#eef1f5!important;color:#243247!important;border-color:#c5ceda!important}
+
 </style>
 
 <script>
@@ -725,11 +826,11 @@ html[data-theme="light"] .net-total b{color:#6541b5}
  <div class="wizardhead"><div class="steps"><i class="stepdot active"></i><i class="stepdot"></i><i class="stepdot"></i><i class="stepdot"></i><i class="stepdot"></i><i class="stepdot"></i></div><small id="stepLabel">مرحله ۱ از ۶</small><h2 id="stepTitle">مشخصات سیستم‌های تار</h2></div>
  <div class="wizardbody">
   <section class="wizardpage active" id="page1"><p class="modalintro">تعداد سیستم‌های تار و تراکم کل تار پارچه را وارد کنید.</p><div class="fields setup-fields">
-    <div class="field"><label>تعداد سیستم‌های تار</label><input id="warpN" type="number" min="1" max="12" inputmode="numeric" placeholder=""></div>
+    <div class="field"><label>تعداد سیستم‌های تار</label><input id="warpN" type="number" min="1" max="12" inputmode="numeric" placeholder="تعداد رنگ تار را وارد کنید" aria-label="تعداد رنگ تار را وارد کنید"></div>
    <div class="field"><label>تراکم کل تار</label><input id="warpD" type="number" min="0.01" step="any" placeholder="مثلاً ۶۶"><div class="hint">تار در هر سانتی‌متر</div></div>
   </div><div class="error" id="mainError"></div><div class="wizardnav"><button class="primary" onclick="validateSetupAndGo(2)">ادامه به مشخصات پود <span class="btn-arrow">←</span></button></div></section>
   <section class="wizardpage" id="page2"><p class="modalintro">تعداد سیستم‌های پود و تراکم کل پود را وارد کنید.</p><div class="fields setup-fields">
-    <div class="field"><label>تعداد سیستم‌های پود</label><input id="weftN" type="number" min="1" max="12" inputmode="numeric" placeholder=""></div>
+    <div class="field"><label>تعداد سیستم‌های پود</label><input id="weftN" type="number" min="1" max="12" inputmode="numeric" placeholder="تعداد رنگ پود را وارد کنید" aria-label="تعداد رنگ پود را وارد کنید"></div>
    <div class="field"><label>تراکم کل پود</label><input id="weftD" type="number" min="0.01" step="any" placeholder="مثلاً ۲۴"><div class="hint">پود در هر سانتی‌متر</div></div>
   </div><div class="error" id="weftSetupError"></div><div class="wizardnav"><button class="secondary" onclick="goStep(1)">قبلی</button><button class="primary" onclick="prepareYarns()">ادامه به مشخصات تار <span class="btn-arrow">←</span></button></div></section>
   <section class="wizardpage" id="page3"><p class="modalintro">نام نخ، نمره و واحد اندازه‌گیری هر سیستم تار را مشخص کنید.</p><div class="yarnlist" id="warpList"></div><div class="error" id="warpYarnError"></div><div class="wizardnav"><button class="secondary" onclick="goStep(2)">قبلی</button><button class="primary" onclick="validateYarnStep('warp',window.GW_pendingYarnEdits&&window.GW_pendingYarnEdits.weft?4:5)">ادامه به مشخصات پود <span class="btn-arrow">←</span></button></div></section>
