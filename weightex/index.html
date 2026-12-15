@@ -1165,7 +1165,7 @@ function yarnCardMarkup(side,index,qty){
  const countExample=side==='warp'?'300':(index===1?'3':'450');
  return '<div class="yarn" data-qty="'+qty+'">'+
   '<div class="yarn-group-head"><div><div class="yarn-group-title">گروه نخ '+fmt(index,0)+'</div><div class="yarn-group-subtitle">'+(side==='warp'?'سیستم‌های تار':'سیستم‌های پود')+'</div></div>'+
-  '<div class="yarn-head-actions"><div class="yarn-qty-control"><button type="button" aria-label="کاهش تعداد" '+(qty<=1?'disabled':'')+' onclick="changeYarnQty(this,-1,\''+side+'\')">−</button><b class="yarn-qty-value">'+fmt(qty,0)+'</b><button type="button" disabled aria-label="افزایش تعداد" onclick="changeYarnQty(this,1,\''+side+'\')">+</button></div>'+(index>1?'<button class="yarn-remove-btn" type="button" onclick="removeYarnGroup(this,\''+side+'\')">حذف</button>':'')+'</div></div>'+
+  '<div class="yarn-head-actions"><div class="yarn-qty-control" style="display:'+(showQtyControls?'flex':'none')+'"><button type="button" aria-label="کاهش تعداد" '+(qty<=1?'disabled':'')+' onclick="changeYarnQty(this,-1,\''+side+'\')">−</button><b class="yarn-qty-value">'+fmt(qty,0)+'</b><button type="button" disabled aria-label="افزایش تعداد" onclick="changeYarnQty(this,1,\''+side+'\')">+</button></div>'+(index>1?'<button class="yarn-remove-btn" type="button" onclick="removeYarnGroup(this,\''+side+'\')">حذف</button>':'')+'</div></div>'+
   '<div class="yarnfields">'+
    '<div class="yarnfield"><label>اسم نخ:</label><input type="text" placeholder="مثلاً '+nameExample+'" aria-label="اسم نخ"></div>'+
    '<div class="yarnfield"><label>نمره نخ:</label><input type="number" step="any" placeholder="'+countExample+'" aria-label="نمره نخ"></div>'+
