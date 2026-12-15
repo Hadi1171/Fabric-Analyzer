@@ -974,14 +974,40 @@ function resetWizard(){
  goStep(1);
 }
 
+function syncYarnGroupsToCount(side,expected){
+ const list=document.getElementById(side+'List');
+ if(!list.querySelector('.yarn')){list.innerHTML=cards(side,expected);return;}
+ let current=yarnAssignedCount(side);
+ const groups=[...list.querySelectorAll('.yarn')];
+ if(current<expected){
+  const first=groups[0],next=(Number(first.dataset.qty)||0)+(expected-current);
+  first.dataset.qty=String(next);
+  first.querySelector('.yarn-qty-value').textContent=fmt(next,0);
+ }else if(current>expected){
+  let excess=current-expected;
+  for(let i=groups.length-1;i>=0&&excess>0;i--){
+   const card=groups[i],qty=Number(card.dataset.qty)||0;
+   const reduction=Math.min(excess,Math.max(0,qty-1));
+   if(reduction){
+    card.dataset.qty=String(qty-reduction);
+    card.querySelector('.yarn-qty-value').textContent=fmt(qty-reduction,0);
+    excess-=reduction;
+   }
+   if(excess>0&&groups.length>1&&card.isConnected){
+    card.remove();
+    excess-=qty-reduction;
+   }
+  }
+ }
+ updateYarnGroupUI(side);
+}
 function prepareYarns(){
  const wn=val('warpN'),fn=val('weftN'),wd=val('warpD'),fd=val('weftD'),err=document.getElementById('weftSetupError');
  err.classList.remove('show');
  if(!Number.isInteger(wn)||!Number.isInteger(fn)||wn<1||fn<1||wn>12||fn>12||wd<=0||fd<=0){err.textContent='تعداد سیستم‌ها باید بین ۱ تا ۱۲ و تراکم‌ها باید بیشتر از صفر باشند.';err.classList.add('show');return}
- // Keep existing yarn specifications when the system count is unchanged.
- const warpList=document.getElementById('warpList'),weftList=document.getElementById('weftList');
- if(!warpList.querySelector('.yarn')||yarnAssignedCount('warp')!==wn)warpList.innerHTML=cards('warp',wn);
- if(!weftList.querySelector('.yarn')||yarnAssignedCount('weft')!==fn)weftList.innerHTML=cards('weft',fn);
+ // Preserve existing yarn specifications and only adjust system quantities if counts change.
+ syncYarnGroupsToCount('warp',wn);
+ syncYarnGroupsToCount('weft',fn);
  document.getElementById('yarnError').classList.remove('show');
  document.getElementById('warpYarnError').classList.remove('show');
  goStep(3);
