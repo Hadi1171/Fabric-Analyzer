@@ -516,6 +516,24 @@ button,input,select{font-family:inherit}
  #wizardResult .export-jpeg{display:block;position:relative;z-index:1;margin-bottom:14px}
  #page6 .wizardnav{position:relative;bottom:auto;z-index:2;margin-top:12px}
 }
+
+/* Grouped yarn systems: compact quantity controls and add/remove actions */
+.yarn-group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.yarn-group-title{font-size:12px;font-weight:800;color:#e5ddff}
+.yarn-group-subtitle{font-size:10px;color:#8f8b9f}
+.yarn-qty{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:11px;border-top:1px solid #34323f}
+.yarn-qty-label{font-size:11px;color:#aaa5b8}
+.yarn-qty-control{display:flex;align-items:center;gap:12px;padding:4px;border:1px solid #403b50;border-radius:10px;background:#111117}
+.yarn-qty-control button{display:grid;place-items:center;width:30px;height:30px;border:1px solid #403b50;border-radius:7px;background:#252132;color:#d9ccff;font-size:19px;line-height:1}
+.yarn-qty-control button:disabled{opacity:.3;cursor:not-allowed}
+.yarn-qty-value{min-width:20px;text-align:center;color:#f2edff;font:800 14px Manrope,sans-serif}
+.yarn-group-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px;border:1px dashed #51466d;border-radius:11px;background:#171520}
+.yarn-count-status{font-size:10px;color:#aaa5b8;line-height:1.8}
+.yarn-count-status b{color:#c4b5fd;font-family:Manrope,sans-serif}
+.yarn-add-btn{border:1px solid #65518f;border-radius:9px;padding:10px 13px;background:#29213b;color:#e5dcff;font-size:11px;font-weight:700;white-space:nowrap}
+.yarn-add-btn:disabled{opacity:.35;cursor:not-allowed}
+.yarn-remove-btn{border:1px solid #493c5c;border-radius:7px;padding:6px 9px;background:#211c2c;color:#b9a7e8;font-size:10px}
+@media(max-width:420px){.yarn-group-footer{align-items:flex-start;flex-direction:column}.yarn-add-btn{width:100%}.yarn-qty-control button{width:34px;height:34px}}
 </style>
 
 <style id="gw-report-style">
@@ -944,6 +962,178 @@ function resetWizard(){
 }
 
 
+
+
+/* GRAM WEAVE — grouped yarn entry (one card per distinct yarn specification) */
+function yarnExpectedCount(side){
+ return Number(document.getElementById(side==='warp'?'warpN':'weftN').value)||0;
+}
+function yarnAssignedCount(side){
+ return [...document.querySelectorAll('#'+side+'List .yarn')].reduce((sum,card)=>sum+(Number(card.dataset.qty)||0),0);
+}
+function yarnCardMarkup(side,index,qty){
+ const nameExample=side==='warp'?'پلی‌استر':(index===1?'شانل':'سوپر');
+ const countExample=side==='warp'?'300':(index===1?'3':'450');
+ return '<div class="yarn" data-qty="'+qty+'">'+
+  '<div class="yarn-group-head"><div><div class="yarn-group-title">گروه نخ '+fmt(index,0)+'</div><div class="yarn-group-subtitle">'+(side==='warp'?'سیستم‌های تار':'سیستم‌های پود')+'</div></div>'+
+  (index>1?'<button class="yarn-remove-btn" type="button" onclick="removeYarnGroup(this,\''+side+'\')">حذف گروه</button>':'')+'</div>'+
+  '<div class="yarnfields">'+
+   '<div class="yarnfield"><label>اسم نخ:</label><input type="text" placeholder="مثلاً '+nameExample+'" aria-label="اسم نخ"></div>'+
+   '<div class="yarnfield"><label>نمره نخ:</label><input type="number" step="any" placeholder="'+countExample+'" aria-label="نمره نخ"></div>'+
+   '<div class="yarnfield"><label>محاسبه بر اساس:</label><select class="native-unit" aria-label="نوع محاسبه"><option value="" selected disabled></option>'+units.map(u=>'<option value="'+u[0]+'">'+u[1]+'</option>').join('')+'</select>'+
+    '<div class="unit-picker"><button class="unit-trigger" type="button" aria-label="انتخاب نوع محاسبه" aria-expanded="false" onclick="toggleUnitPicker(this)" data-value=""><span class="unit-current"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
+    '<div class="unit-menu" hidden>'+units.map(u=>'<button type="button" class="unit-option" data-value="'+u[0]+'" onclick="chooseUnit(this)"><span>'+u[1]+'</span><i></i></button>').join('')+'</div></div></div>'+
+  '</div>'+
+  '<div class="yarn-qty"><span class="yarn-qty-label">تعداد سیستم با این مشخصات</span><div class="yarn-qty-control">'+
+   '<button type="button" aria-label="کاهش تعداد" onclick="changeYarnQty(this,-1,\''+side+'\')">−</button><b class="yarn-qty-value">'+fmt(qty,0)+'</b>'+
+   '<button type="button" aria-label="افزایش تعداد" onclick="changeYarnQty(this,1,\''+side+'\')">+</button></div></div>'+
+ '</div>';
+}
+function updateYarnGroupUI(side){
+ const list=document.getElementById(side+'List');
+ const cards=[...list.querySelectorAll('.yarn')];
+ const expected=yarnExpectedCount(side),assigned=yarnAssignedCount(side),remaining=expected-assigned;
+ cards.forEach((card,i)=>{
+  card.querySelector('.yarn-group-title').textContent='گروه نخ '+fmt(i+1,0);
+  const remove=card.querySelector('.yarn-remove-btn');
+  if(remove)remove.style.display=cards.length>1?'':'none';
+  const qty=Number(card.dataset.qty)||0;
+  const buttons=card.querySelectorAll('.yarn-qty-control button');
+  buttons[0].disabled=qty<=1;
+  buttons[1].disabled=remaining<=0;
+ });
+ const status=list.querySelector('.yarn-count-status');
+ if(status)status.innerHTML='تعداد تخصیص‌یافته: <b>'+fmt(assigned,0)+' از '+fmt(expected,0)+'</b>'+(remaining>0?' · باقی‌مانده: <b>'+fmt(remaining,0)+'</b>':' · تکمیل شد');
+ const add=list.querySelector('.yarn-add-btn');
+ if(add)add.disabled=remaining<=0&& !cards.some(c=>(Number(c.dataset.qty)||0)>1);
+}
+function cards(side,n){
+ return yarnCardMarkup(side,1,n)+
+  '<div class="yarn-group-footer"><span class="yarn-count-status"></span><button class="yarn-add-btn" type="button" onclick="addYarnGroup(\''+side+'\')">＋ افزودن نخ جدید</button></div>';
+}
+function changeYarnQty(button,delta,side){
+ const card=button.closest('.yarn'),qty=Number(card.dataset.qty)||0;
+ const assigned=yarnAssignedCount(side),expected=yarnExpectedCount(side);
+ if(delta>0&&assigned>=expected)return;
+ if(delta<0&&qty<=1)return;
+ card.dataset.qty=String(qty+delta);
+ card.querySelector('.yarn-qty-value').textContent=fmt(qty+delta,0);
+ updateYarnGroupUI(side);
+}
+function addYarnGroup(side){
+ const list=document.getElementById(side+'List'),cardsNow=[...list.querySelectorAll('.yarn')];
+ const expected=yarnExpectedCount(side),assigned=yarnAssignedCount(side);
+ if(assigned>=expected){
+  const donor=cardsNow.filter(c=>(Number(c.dataset.qty)||0)>1).sort((a,b)=>Number(b.dataset.qty)-Number(a.dataset.qty))[0];
+  if(!donor)return;
+  donor.dataset.qty=String(Number(donor.dataset.qty)-1);
+  donor.querySelector('.yarn-qty-value').textContent=fmt(Number(donor.dataset.qty),0);
+ }
+ const index=list.querySelectorAll('.yarn').length+1;
+ const footer=list.querySelector('.yarn-group-footer');
+ footer.insertAdjacentHTML('beforebegin',yarnCardMarkup(side,index,1));
+ updateYarnGroupUI(side);
+}
+function removeYarnGroup(button,side){
+ const list=document.getElementById(side+'List'),cardsNow=[...list.querySelectorAll('.yarn')],card=button.closest('.yarn');
+ if(cardsNow.length<=1)return;
+ const qty=Number(card.dataset.qty)||1;
+ const receiver=cardsNow.find(c=>c!==card);
+ receiver.dataset.qty=String((Number(receiver.dataset.qty)||0)+qty);
+ receiver.querySelector('.yarn-qty-value').textContent=fmt(Number(receiver.dataset.qty),0);
+ card.remove();
+ updateYarnGroupUI(side);
+}
+function validateYarnStep(side,next){
+ const list=[...document.querySelectorAll('#'+side+'List .yarn')];
+ const err=document.getElementById(side==='warp'?'warpYarnError':'yarnError');
+ err.classList.remove('show');
+ const expected=yarnExpectedCount(side),assigned=yarnAssignedCount(side);
+ if(assigned!==expected){
+  err.textContent='مجموع تعداد گروه‌های نخ باید دقیقاً '+fmt(expected,0)+' باشد؛ فعلاً '+fmt(assigned,0)+' سیستم تخصیص داده شده است.';
+  err.classList.add('show');return;
+ }
+ for(let i=0;i<list.length;i++){
+  const card=list[i],name=card.querySelector('input[type=text]').value.trim();
+  const raw=card.querySelector('input[type=number]').value,number=Number(raw),unit=selectedYarnUnit(card);
+  if(!name||!raw||!unit){
+   err.textContent='گروه نخ '+fmt(i+1,0)+': نام نخ، نمره و واحد محاسبه را کامل کن.';
+   err.classList.add('show');return;
+  }
+  const rangeError=yarnCountValidationMessage(number,unit);
+  if(rangeError){err.textContent='گروه نخ '+fmt(i+1,0)+': '+rangeError;err.classList.add('show');return;}
+ }
+ goStep(next);
+}
+function calculate(){
+ const err=document.getElementById('yarnError');if(err)err.classList.remove('show');
+ const width=val('width'),widthM=width/100,warpDensity=val('warpD'),weftDensity=val('weftD');
+ const systems=[],WASTE_FACTOR=1.07;
+ for(const side of ['warp','weft']){
+  const expected=yarnExpectedCount(side),assigned=yarnAssignedCount(side);
+  if(assigned!==expected){
+   if(err){err.textContent='تعداد نخ‌های '+(side==='warp'?'تار':'پود')+' باید دقیقاً '+fmt(expected,0)+' سیستم باشد.';err.classList.add('show');}
+   return false;
+  }
+  const density=(side==='warp'?warpDensity:weftDensity)/expected;
+  const list=[...document.querySelectorAll('#'+side+'List .yarn')];
+  let systemIndex=0;
+  for(const card of list){
+   const inputs=card.querySelectorAll('input'),nativeUnit=card.querySelector('.native-unit'),mobileUnit=card.querySelector('.unit-trigger');
+   const unit=window.matchMedia('(max-width:560px)').matches?(mobileUnit.dataset.value||''):nativeUnit.value;
+   const type=inputs[0].value.trim(),number=Number(inputs[1].value),qty=Number(card.dataset.qty)||0;
+   if(!type||!Number.isFinite(number)||number<=0||!unit){
+    if(err){err.textContent='نام، نمره و واحد تمام گروه‌های نخ را کامل کن.';err.classList.add('show');}
+    return false;
+   }
+   const gpm=gramsPerMeter(number,unit);
+   const yarnLength=side==='warp'?density*width*CALC_LENGTH_M:(density*(CALC_LENGTH_M*100))*widthM;
+   const weight=yarnLength*gpm*WASTE_FACTOR;
+   if(!Number.isFinite(gpm)||gpm<=0||!Number.isFinite(weight)||weight<0){
+    if(err){err.textContent='نمره یا واحد یکی از گروه‌های نخ معتبر نیست.';err.classList.add('show');}
+    return false;
+   }
+   for(let j=0;j<qty;j++){
+    systemIndex++;
+    systems.push({side,index:systemIndex,type,number,unit,gpm,yarnLength,weight});
+   }
+  }
+ }
+ const total=systems.reduce((a,s)=>a+s.weight,0),groups=new Map();
+ systems.forEach(s=>{
+  const key=JSON.stringify([s.type,s.number,s.unit]);
+  if(!groups.has(key))groups.set(key,{type:s.type,number:s.number,unit:s.unit,weight:0});
+  groups.get(key).weight+=s.weight;
+ });
+ const groupRows=[...groups.values()],nameVariants=new Map();
+ groupRows.forEach(g=>nameVariants.set(g.type,(nameVariants.get(g.type)||0)+1));
+ const groupLabel=g=>nameVariants.get(g.type)>1?g.type+' ('+fmt(g.number,3)+' '+g.unit+')':g.type;
+ const escapeHTML=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const sortedGroups=groupRows.sort((a,b)=>b.weight-a.weight);
+ const summary=sortedGroups.map(g=>'<div class="item"><span>مصرف '+escapeHTML(groupLabel(g))+'</span><b>'+fmt(g.weight,3)+' گرم</b></div>').join('');
+ const detail=systems.map(s=>'<div class="item"><span>'+(s.side==='warp'?'تار ':'پود ')+fmt(s.index,0)+' · '+escapeHTML(s.type)+' ('+s.unit+' '+fmt(s.number,3)+')</span><b>'+fmt(s.weight,3)+' g</b></div>').join('');
+ const sentence=sortedGroups.map(g=>'<strong>'+escapeHTML(groupLabel(g))+'</strong>: '+fmt(g.weight,3)+' گرم').join('، ');
+ const resultHtml='<div class="resulttop"><small>وزن کل پارچه با احتساب ۷٪ ضایعات</small><div class="total">'+fmt(total,3)+' g</div><p>عرض پارچه: '+fmt(width,2)+' سانتی‌متر · طول مبنا: ۱ متر</p></div><div class="breakdown"><h3>مصرف هر نوع نخ</h3>'+summary+'</div><div class="breakdown"><h3>جزئیات سیستم‌ها</h3>'+detail+'</div><div class="sentence">در طول مبنای محاسبه با عرض '+fmt(width,2)+' سانتی‌متر به کار رفته است:<br>'+sentence+'.</div><button class="primary export-jpeg" type="button" onclick="exportJpeg()">دریافت گزارش تصویری JPEG <span class="btn-arrow">↗</span></button>';
+ window.lastCalculation={total,width,warpDensity,weftDensity,systems:systems.map(x=>({...x})),groups:sortedGroups.map(g=>({...g,label:groupLabel(g)}))};
+ const result=document.getElementById('result');result.innerHTML=resultHtml;result.classList.add('show');result.scrollIntoView({behavior:'smooth',block:'nearest'});
+ return true;
+}
+function calculateWizard(){
+ const err=document.getElementById('yarnError');err.classList.remove('show');
+ const widthErr=document.getElementById('widthError');widthErr.classList.remove('show');
+ const all=[...document.querySelectorAll('#warpList .yarn,#weftList .yarn')];
+ for(let i=0;i<all.length;i++){
+  const card=all[i],name=card.querySelector('input[type=text]').value.trim(),raw=card.querySelector('input[type=number]').value;
+  const number=Number(raw),unit=selectedYarnUnit(card);
+  if(!name||!raw||!unit||!Number.isFinite(number)||number<=0){
+   err.textContent='لطفاً نام، نمره و واحد تمام گروه‌های نخ را کامل کن.';err.classList.add('show');return;
+  }
+ }
+ if(!val('width')||val('width')<=0){goStep(5);widthErr.textContent='عرض پارچه باید بیشتر از صفر باشد.';widthErr.classList.add('show');return;}
+ if(calculate()===false)return;
+ document.getElementById('wizardResult').innerHTML=document.getElementById('result').innerHTML;
+ goStep(6);
+}
 
 </script>
 
