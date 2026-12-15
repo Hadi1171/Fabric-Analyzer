@@ -960,30 +960,33 @@ function exportJpeg(){
  const H=1400+groupH+systemH;
  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
  const c=canvas.getContext('2d');
- const C={bg:'#0d0d12',paper:'#191820',ink:'#f0eff6',muted:'#a09bad',line:'#34323f',green:'#a78bfa',accent:'#8b6cf0',soft:'#211d2d'};
+ const isLight=document.documentElement.getAttribute('data-theme')==='light';
+ const C=isLight
+  ?{bg:'#f3f5f8',paper:'#ffffff',ink:'#172033',muted:'#667085',line:'#d8dee8',green:'#76551f',accent:'#a27b35',soft:'#f0f2f6',header:'#e8edf4',headerTitle:'#172033',headerMuted:'#526075',cardSoft:'#f6f7fa',track:'#e1e6ee',footerLine:'#d8dee8'}
+  :{bg:'#0d0d12',paper:'#191820',ink:'#f0eff6',muted:'#a09bad',line:'#34323f',green:'#a78bfa',accent:'#8b6cf0',soft:'#211d2d',header:'#17151f',headerTitle:'#ffffff',headerMuted:'#c5bfd5',cardSoft:'#211f2a',track:'#34323f',footerLine:'#d4ddd4'};
  const rr=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
  const txt=(t,x,y,size=30,color=C.ink,weight=500,align='right',dir='rtl')=>{c.save();c.direction=dir;c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.font=weight+' '+size+'px "Vazirmatn","DM Sans",sans-serif';c.fillText(String(t),x,y);c.restore()};
  const line=(x1,y1,x2,y2,color=C.line,width=2)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=width;c.stroke()};
  const number=n=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:3}).format(n);
  c.fillStyle=C.bg;c.fillRect(0,0,W,H);
  // Header
- c.fillStyle='#17151f';c.fillRect(0,0,W,330);
+ c.fillStyle=C.header;c.fillRect(0,0,W,330);
  c.fillStyle=C.green;c.fillRect(0,0,14,330);
- txt('GRAM WEAVE',W-pad,100,34,'#d8ccff',800,'right','ltr');
- txt('گزارش محاسبات مهندسی پارچه',W-pad,190,54,'#ffffff',800);
- txt('TEXTILE ENGINEERING  /  WEIGHT ANALYSIS',pad,105,21,'#bdb0e8',600,'left','ltr');
- txt('گزارش مستقل محاسبه وزن · طول مبنا ۱ متر',W-pad,265,25,'#c5bfd5',500);
+ txt('GRAM WEAVE',W-pad,100,34,isLight?'#76551f':'#d8ccff',800,'right','ltr');
+ txt('گزارش محاسبات مهندسی پارچه',W-pad,190,54,C.headerTitle,800);
+ txt('TEXTILE ENGINEERING  /  WEIGHT ANALYSIS',pad,105,21,isLight?'#667085':'#bdb0e8',600,'left','ltr');
+ txt('گزارش مستقل محاسبه وزن · طول مبنا ۱ متر',W-pad,265,25,C.headerMuted,500);
  // Main total card
  rr(pad,375,W-2*pad,240,20,C.paper,C.line);
  txt('وزن کل پارچه با احتساب ۷٪ ضایعات',W-pad-42,418,27,C.muted,600);
- txt(number(data.total)+' گرم',W-pad-42,492,62,'#c4b5fd',800);
+ txt(number(data.total)+' گرم',W-pad-42,492,62,isLight?'#76551f':'#c4b5fd',800);
  txt('وزن بدون احتساب ضایعات: '+number(data.netTotal)+' گرم',W-pad-42,555,22,C.muted,500);
  txt('عرض پارچه: '+number(data.width)+' سانتی‌متر',pad+42,520,27,C.ink,600,'left');
  // Specifications
  txt('مشخصات محاسبه',W-pad,700,32,C.green,800);
  const specs=[['تراکم تار',number(data.warpDensity)+' تار / cm'],['تراکم پود',number(data.weftDensity)+' پود / cm'],['طول محاسبه','۱٫۰۰ متر'],['عرض پارچه',number(data.width)+' cm']];
  const sw=(W-2*pad-24)/4;
- specs.forEach((a,i)=>{const x=pad+i*(sw+8);rr(x,750,sw,112,14,'#211f2a','#34323f');txt(a[0],x+sw-20,785,21,C.muted,500);txt(a[1],x+sw-20,830,25,C.ink,700)});
+ specs.forEach((a,i)=>{const x=pad+i*(sw+8);rr(x,750,sw,112,14,C.cardSoft,C.line);txt(a[0],x+sw-20,785,21,C.muted,500);txt(a[1],x+sw-20,830,25,C.ink,700)});
  let y=930;
  txt('مصرف نخ به تفکیک نوع',W-pad,y,32,C.green,800);y+=55;
  rr(pad,y,W-2*pad,Math.max(90,data.groups.length*rowH+20),14,C.paper,C.line);
@@ -992,7 +995,7 @@ function exportJpeg(){
   const pct=data.total?g.weight/data.total:0;
   txt(g.label,W-pad-34,gy+18,25,C.ink,600);
   txt(number(g.weight)+' گرم',pad+34,gy+18,24,C.green,700,'left');
-  rr(pad+34,gy+42,W-2*pad-68,9,5,'#34323f');
+  rr(pad+34,gy+42,W-2*pad-68,9,5,C.track);
   rr(pad+34,gy+42,(W-2*pad-68)*pct,9,5,C.accent);
   if(i<data.groups.length-1)line(pad+34,gy+rowH-3,W-pad-34,gy+rowH-3);
   gy+=rowH;
@@ -1010,7 +1013,7 @@ function exportJpeg(){
   sy+=62;
  });
  y+=systemH+90;
- line(pad,y,W-pad,y,'#d4ddd4',2);
+ line(pad,y,W-pad,y,C.footerLine,2);
  txt('محاسبه بر اساس داده‌های واردشده در Gram Weave انجام شده است.',W-pad,y+48,20,C.muted,500);
  txt('GRAM WEAVE  •  TEXTILE ENGINEERING',pad,y+48,18,C.green,700,'left','ltr');
  const open=()=>openDedicatedReport(canvas,data);
