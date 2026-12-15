@@ -636,6 +636,14 @@ html[data-theme="light"] .note{color:#40384d}
 .yarn-remove-btn{padding:4px 7px;font-size:9px}
 .wizardpage#page6 .wizardnav .secondary{min-height:34px;padding:7px 10px;font-size:10px;border-radius:8px;flex:0 1 auto}
 @media(max-width:560px){.yarn-qty-control button{width:25px;height:25px}.wizardpage#page6 .wizardnav .secondary{min-height:32px;padding:6px 8px;font-size:10px}}
+
+/* Final compact add-yarn button and visible net weight */
+.yarn-group-footer .yarn-add-btn{width:auto!important;min-width:0!important;min-height:25px;padding:3px 7px!important;font-size:9px!important;line-height:1.2;font-weight:700;border-radius:6px;flex:0 0 auto}
+.yarn-group-footer{align-items:center!important;flex-direction:row!important}
+.net-total{font-size:11px;color:#c4c0d0;margin-top:-3px;margin-bottom:10px;line-height:1.8}
+.net-total b{color:#d8ccff;font-family:"Manrope","Vazirmatn",sans-serif;font-size:13px}
+html[data-theme="light"] .net-total{color:#777184}
+html[data-theme="light"] .net-total b{color:#6541b5}
 </style>
 
 <script>
@@ -1158,7 +1166,7 @@ function updateYarnGroupUI(side){
 }
 function cards(side,n){
  return yarnCardMarkup(side,1,1)+
-  '<div class="yarn-group-footer"><span class="yarn-count-status">تعداد تخصیص‌یافته: <b>۱ از '+fmt(n,0)+'</b></span><button class="yarn-add-btn" type="button" '+(n<=1?'disabled style="display:none"':'')+' onclick="addYarnGroup(\\''+side+'\\')">＋ افزودن نخ جدید</button></div>';
+  '<div class="yarn-group-footer"><span class="yarn-count-status">تعداد تخصیص‌یافته: <b>۱ از '+fmt(n,0)+'</b></span><button class="yarn-add-btn" type="button" '+(n<=1?'disabled style="display:none"':'')+' onclick="addYarnGroup(\\''+side+'\\')">＋ نخ جدید</button></div>';
 }
 function changeYarnQty(button,delta,side){
  const card=button.closest('.yarn'),qty=Number(card.dataset.qty)||0;
@@ -1257,8 +1265,8 @@ function calculate(){
  const summary=sortedGroups.map(g=>'<div class="item"><span>مصرف '+escapeHTML(groupLabel(g))+'</span><b>'+fmt(g.weight,3)+' گرم</b></div>').join('');
  const detail=systems.map(s=>'<div class="item"><span>'+(s.side==='warp'?'تار ':'پود ')+fmt(s.index,0)+' · '+escapeHTML(s.type)+' ('+s.unit+' '+fmt(s.number,3)+')</span><b>'+fmt(s.weight,3)+' g</b></div>').join('');
  const sentence=sortedGroups.map(g=>'<strong>'+escapeHTML(groupLabel(g))+'</strong>: '+fmt(g.weight,3)+' گرم').join('، ');
- const resultHtml='<div class="resulttop"><small>وزن کل پارچه با احتساب ۷٪ ضایعات</small><div class="total">'+fmt(total,3)+' g</div><p>عرض پارچه: '+fmt(width,2)+' سانتی‌متر · طول مبنا: ۱ متر</p></div><div class="breakdown"><h3>مصرف هر نوع نخ</h3>'+summary+'</div><div class="breakdown"><h3>جزئیات سیستم‌ها</h3>'+detail+'</div><div class="sentence">در طول مبنای محاسبه با عرض '+fmt(width,2)+' سانتی‌متر به کار رفته است:<br>'+sentence+'.</div><button class="primary export-jpeg" type="button" onclick="exportJpeg()">دریافت گزارش تصویری JPEG <span class="btn-arrow">↗</span></button>';
- window.lastCalculation={total,width,warpDensity,weftDensity,systems:systems.map(x=>({...x})),groups:sortedGroups.map(g=>({...g,label:groupLabel(g)}))};
+ const resultHtml='<div class="resulttop"><small>وزن کل پارچه با احتساب ۷٪ ضایعات</small><div class="total">'+fmt(total,3)+' g</div><div class="net-total">وزن بدون احتساب ۷٪ ضایعات: <b>'+fmt(netTotal,3)+' گرم</b></div><p>عرض پارچه: '+fmt(width,2)+' سانتی‌متر · طول مبنا: ۱ متر</p></div><div class="breakdown"><h3>مصرف هر نوع نخ</h3>'+summary+'</div><div class="breakdown"><h3>جزئیات سیستم‌ها</h3>'+detail+'</div><div class="sentence">در طول مبنای محاسبه با عرض '+fmt(width,2)+' سانتی‌متر به کار رفته است:<br>'+sentence+'.</div><button class="primary export-jpeg" type="button" onclick="exportJpeg()">دریافت گزارش تصویری JPEG <span class="btn-arrow">↗</span></button>';
+ window.lastCalculation={total,netTotal,width,warpDensity,weftDensity,systems:systems.map(x=>({...x})),groups:sortedGroups.map(g=>({...g,label:groupLabel(g)}))};
  const result=document.getElementById('result');result.innerHTML=resultHtml;result.classList.add('show');result.scrollIntoView({behavior:'smooth',block:'nearest'});
  return true;
 }
