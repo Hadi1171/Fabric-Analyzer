@@ -641,11 +641,11 @@ html[data-theme="light"] .gw-report-back{background:#eee8ff;color:#563b91;border
  <div class="wizardhead"><div class="steps"><i class="stepdot active"></i><i class="stepdot"></i><i class="stepdot"></i><i class="stepdot"></i><i class="stepdot"></i><i class="stepdot"></i></div><small id="stepLabel">مرحله ۱ از ۶</small><h2 id="stepTitle">مشخصات سیستم‌های تار</h2></div>
  <div class="wizardbody">
   <section class="wizardpage active" id="page1"><p class="modalintro">تعداد سیستم‌های تار و تراکم کل تار پارچه را وارد کنید.</p><div class="fields setup-fields">
-   <div class="field"><label>تعداد سیستم‌های تار</label><input id="warpN" type="number" min="1" max="12" placeholder="مثلاً ۱"></div>
+   <div class="field"><label>تعداد سیستم‌های تار</label><input id="warpN" type="number" min="1" max="12" value="1" placeholder="مثلاً ۱"></div>
    <div class="field"><label>تراکم کل تار</label><input id="warpD" type="number" min="0.01" step="any" placeholder="مثلاً ۶۶"><div class="hint">تار در هر سانتی‌متر</div></div>
   </div><div class="error" id="mainError"></div><div class="wizardnav"><button class="primary" onclick="validateSetupAndGo(2)">ادامه به مشخصات پود <span class="btn-arrow">←</span></button></div></section>
   <section class="wizardpage" id="page2"><p class="modalintro">تعداد سیستم‌های پود و تراکم کل پود را وارد کنید.</p><div class="fields setup-fields">
-   <div class="field"><label>تعداد سیستم‌های پود</label><input id="weftN" type="number" min="1" max="12" placeholder="مثلاً ۳"></div>
+   <div class="field"><label>تعداد سیستم‌های پود</label><input id="weftN" type="number" min="1" max="12" value="1" placeholder="مثلاً ۱"></div>
    <div class="field"><label>تراکم کل پود</label><input id="weftD" type="number" min="0.01" step="any" placeholder="مثلاً ۲۴"><div class="hint">پود در هر سانتی‌متر</div></div>
   </div><div class="error" id="weftSetupError"></div><div class="wizardnav"><button class="secondary" onclick="goStep(1)">قبلی</button><button class="primary" onclick="prepareYarns()">ادامه به مشخصات تار <span class="btn-arrow">←</span></button></div></section>
   <section class="wizardpage" id="page3"><p class="modalintro">نام نخ، نمره و واحد اندازه‌گیری هر سیستم تار را مشخص کنید.</p><div class="yarnlist" id="warpList"></div><div class="error" id="warpYarnError"></div><div class="wizardnav"><button class="secondary" onclick="goStep(2)">قبلی</button><button class="primary" onclick="validateYarnStep('warp',4)">ادامه به مشخصات پود <span class="btn-arrow">←</span></button></div></section>
@@ -932,7 +932,7 @@ function resetWizard(){
  document.getElementById('welcome').style.display='block';
  document.getElementById('wizard').classList.remove('show');
  document.getElementById('wizardResult').innerHTML='';
- document.getElementById('warpN').value=3;document.getElementById('weftN').value=2;
+ document.getElementById('warpN').value=1;document.getElementById('weftN').value=1;
  document.getElementById('warpD').value=66;document.getElementById('weftD').value=6;document.getElementById('width').value=150;
  goStep(1);
 }
@@ -1005,9 +1005,12 @@ function prepareYarns(){
  const wn=val('warpN'),fn=val('weftN'),wd=val('warpD'),fd=val('weftD'),err=document.getElementById('weftSetupError');
  err.classList.remove('show');
  if(!Number.isInteger(wn)||!Number.isInteger(fn)||wn<1||fn<1||wn>12||fn>12||wd<=0||fd<=0){err.textContent='تعداد سیستم‌ها باید بین ۱ تا ۱۲ و تراکم‌ها باید بیشتر از صفر باشند.';err.classList.add('show');return}
- // Preserve existing yarn specifications and only adjust system quantities if counts change.
- syncYarnGroupsToCount('warp',wn);
- syncYarnGroupsToCount('weft',fn);
+ // Do not silently rewrite existing yarn quantities when system counts change.
+ for(const side of ['warp','weft']){
+  const list=document.getElementById(side+'List');
+  if(!list.querySelector('.yarn'))list.innerHTML=cards(side,yarnExpectedCount(side));
+  else updateYarnGroupUI(side);
+ }
  document.getElementById('yarnError').classList.remove('show');
  document.getElementById('warpYarnError').classList.remove('show');
  goStep(3);
@@ -1083,25 +1086,31 @@ function yarnCardMarkup(side,index,qty){
 }
 function updateYarnGroupUI(side){
  const list=document.getElementById(side+'List');
- const cards=[...list.querySelectorAll('.yarn')];
+ const groups=[...list.querySelectorAll('.yarn')];
  const expected=yarnExpectedCount(side),assigned=yarnAssignedCount(side),remaining=expected-assigned;
- cards.forEach((card,i)=>{
+ groups.forEach((card,i)=>{
   card.querySelector('.yarn-group-title').textContent='گروه نخ '+fmt(i+1,0);
   const remove=card.querySelector('.yarn-remove-btn');
-  if(remove)remove.style.display=cards.length>1?'':'none';
+  if(remove)remove.style.display=groups.length>1?'':'none';
   const qty=Number(card.dataset.qty)||0;
   const buttons=card.querySelectorAll('.yarn-qty-control button');
   buttons[0].disabled=qty<=1;
-  buttons[1].disabled=remaining<=0;
+  buttons[1].disabled=assigned>=expected;
  });
  const status=list.querySelector('.yarn-count-status');
- if(status)status.innerHTML='تعداد تخصیص‌یافته: <b>'+fmt(assigned,0)+' از '+fmt(expected,0)+'</b>'+(remaining>0?' · باقی‌مانده: <b>'+fmt(remaining,0)+'</b>':' · تکمیل شد');
+ if(status)status.innerHTML='تعداد تخصیص‌یافته: <b>'+fmt(assigned,0)+' از '+fmt(expected,0)+'</b>'+(assigned>expected?' · بیش از حد مجاز':remaining>0?' · کمتر از حد مجاز':' · تکمیل شد');
  const add=list.querySelector('.yarn-add-btn');
- if(add)add.disabled=remaining<=0&& !cards.some(c=>(Number(c.dataset.qty)||0)>1);
+ if(add){
+  add.disabled=assigned>=expected;
+  add.style.display=expected<=1?'none':'';
+ }
+ const footer=list.querySelector('.yarn-group-footer');
+ if(footer&&expected<=1)footer.style.display='none';
+ else if(footer)footer.style.display='';
 }
 function cards(side,n){
- return yarnCardMarkup(side,1,n)+
-  '<div class="yarn-group-footer"><span class="yarn-count-status">تعداد تخصیص‌یافته: <b>'+fmt(n,0)+' از '+fmt(n,0)+'</b> · تکمیل شد</span><button class="yarn-add-btn" type="button" '+(n<=1?'disabled':'')+' onclick="addYarnGroup(\''+side+'\')">＋ افزودن نخ جدید</button></div>';
+ return yarnCardMarkup(side,1,1)+
+  '<div class="yarn-group-footer"><span class="yarn-count-status">تعداد تخصیص‌یافته: <b>۱ از '+fmt(n,0)+'</b></span><button class="yarn-add-btn" type="button" '+(n<=1?'disabled style="display:none"':'')+' onclick="addYarnGroup(\\''+side+'\\')">＋ افزودن نخ جدید</button></div>';
 }
 function changeYarnQty(button,delta,side){
  const card=button.closest('.yarn'),qty=Number(card.dataset.qty)||0;
@@ -1113,26 +1122,17 @@ function changeYarnQty(button,delta,side){
  updateYarnGroupUI(side);
 }
 function addYarnGroup(side){
- const list=document.getElementById(side+'List'),cardsNow=[...list.querySelectorAll('.yarn')];
- const expected=yarnExpectedCount(side),assigned=yarnAssignedCount(side);
- if(assigned>=expected){
-  const donor=cardsNow.filter(c=>(Number(c.dataset.qty)||0)>1).sort((a,b)=>Number(b.dataset.qty)-Number(a.dataset.qty))[0];
-  if(!donor)return;
-  donor.dataset.qty=String(Number(donor.dataset.qty)-1);
-  donor.querySelector('.yarn-qty-value').textContent=fmt(Number(donor.dataset.qty),0);
- }
+ const list=document.getElementById(side+'List');
+ const assigned=yarnAssignedCount(side),expected=yarnExpectedCount(side);
+ if(assigned>=expected){updateYarnGroupUI(side);return;}
  const index=list.querySelectorAll('.yarn').length+1;
  const footer=list.querySelector('.yarn-group-footer');
  footer.insertAdjacentHTML('beforebegin',yarnCardMarkup(side,index,1));
  updateYarnGroupUI(side);
 }
 function removeYarnGroup(button,side){
- const list=document.getElementById(side+'List'),cardsNow=[...list.querySelectorAll('.yarn')],card=button.closest('.yarn');
- if(cardsNow.length<=1)return;
- const qty=Number(card.dataset.qty)||1;
- const receiver=cardsNow.find(c=>c!==card);
- receiver.dataset.qty=String((Number(receiver.dataset.qty)||0)+qty);
- receiver.querySelector('.yarn-qty-value').textContent=fmt(Number(receiver.dataset.qty),0);
+ const list=document.getElementById(side+'List'),groups=[...list.querySelectorAll('.yarn')],card=button.closest('.yarn');
+ if(groups.length<=1)return;
  card.remove();
  updateYarnGroupUI(side);
 }
@@ -1141,8 +1141,12 @@ function validateYarnStep(side,next){
  const err=document.getElementById(side==='warp'?'warpYarnError':'yarnError');
  err.classList.remove('show');
  const expected=yarnExpectedCount(side),assigned=yarnAssignedCount(side);
- if(assigned!==expected){
-  err.textContent='مجموع تعداد گروه‌های نخ باید دقیقاً '+fmt(expected,0)+' باشد؛ فعلاً '+fmt(assigned,0)+' سیستم تخصیص داده شده است.';
+ if(assigned>expected){
+  err.textContent='تعداد نخ‌های واردشده بیش از حد مجاز است. حداکثر مجاز: '+fmt(expected,0)+' سیستم؛ تعداد فعلی: '+fmt(assigned,0)+'.';
+  err.classList.add('show');return;
+ }
+ if(assigned<expected){
+  err.textContent='تعداد نخ‌های واردشده کمتر از حد مجاز است. باید '+fmt(expected,0)+' سیستم باشد؛ تعداد فعلی: '+fmt(assigned,0)+'.';
   err.classList.add('show');return;
  }
  for(let i=0;i<list.length;i++){
@@ -1164,7 +1168,7 @@ function calculate(){
  for(const side of ['warp','weft']){
   const expected=yarnExpectedCount(side),assigned=yarnAssignedCount(side);
   if(assigned!==expected){
-   if(err){err.textContent='تعداد نخ‌های '+(side==='warp'?'تار':'پود')+' باید دقیقاً '+fmt(expected,0)+' سیستم باشد.';err.classList.add('show');}
+   if(err){err.textContent='تعداد نخ‌های '+(side==='warp'?'تار':'پود')+(assigned>expected?' بیش از حد مجاز است. حداکثر ':' کمتر از حد مجاز است. باید ')+fmt(expected,0)+' سیستم باشد؛ تعداد فعلی: '+fmt(assigned,0)+'.';err.classList.add('show');}
    return false;
   }
   const density=(side==='warp'?warpDensity:weftDensity)/expected;
