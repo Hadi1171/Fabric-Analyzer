@@ -534,6 +534,56 @@ button,input,select{font-family:inherit}
 .yarn-add-btn:disabled{opacity:.35;cursor:not-allowed}
 .yarn-remove-btn{border:1px solid #493c5c;border-radius:7px;padding:6px 9px;background:#211c2c;color:#b9a7e8;font-size:10px}
 @media(max-width:420px){.yarn-group-footer{align-items:flex-start;flex-direction:column}.yarn-add-btn{width:100%}.yarn-qty-control button{width:34px;height:34px}}
+
+/* Persistent light theme — paired with the dark Gram Weave default */
+html[data-theme="light"]{
+ color-scheme:light;
+ --bg:#f4f2f8;--paper:#ffffff;--ink:#282333;--muted:#777184;
+ --line:#e6e1ef;--dark:#211b2e;--gold:#8b5cf6;--gold2:#eee8ff;
+ --green:#7651c9;--shadow:0 18px 55px #251b3b12;--accent:#8b5cf6;
+}
+html[data-theme="light"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="light"] .mark{background:#211b2e}
+html[data-theme="light"] .helpbtn,html[data-theme="light"] .iconbtn{background:#fff;color:var(--ink);border-color:var(--line)}
+html[data-theme="light"] .card,html[data-theme="light"] .wizard,html[data-theme="light"] .welcome{background:var(--paper);color:var(--ink);border-color:var(--line)}
+html[data-theme="light"] .field label,html[data-theme="light"] .yarnfield label{color:#625b70}
+html[data-theme="light"] .field input,html[data-theme="light"] .field select,
+html[data-theme="light"] .yarnfields input,html[data-theme="light"] .yarnfields select{background:#fbfaff!important;color:#282333!important;border-color:#e4deee!important}
+html[data-theme="light"] .wizardhead,html[data-theme="light"] .modalhead{background:#fff;border-color:var(--line)}
+html[data-theme="light"] .modal{background:#fff;color:var(--ink)}
+html[data-theme="light"] .modalintro,html[data-theme="light"] .wizardpage p{color:#777184}
+html[data-theme="light"] .yarn{background:#fff;border-color:var(--line);color:var(--ink)}
+html[data-theme="light"] .yarn-group-title{color:#563b91}
+html[data-theme="light"] .yarn-group-subtitle,html[data-theme="light"] .yarn-qty-label{color:#777184}
+html[data-theme="light"] .yarn-qty{border-color:#e6e1ef}
+html[data-theme="light"] .yarn-qty-control{background:#f5f1fc;border-color:#e2d9f3}
+html[data-theme="light"] .yarn-qty-control button{background:#eee8ff;border-color:#d9cef0;color:#563b91}
+html[data-theme="light"] .yarn-qty-value{color:#282333}
+html[data-theme="light"] .yarn-group-footer{background:#f8f5ff;border-color:#d8cbed}
+html[data-theme="light"] .yarn-count-status{color:#777184}
+html[data-theme="light"] .yarn-count-status b{color:#6541b5}
+html[data-theme="light"] .yarn-add-btn{background:#eee8ff;border-color:#d5c7f1;color:#563b91}
+html[data-theme="light"] .yarn-remove-btn{background:#f6f1ff;border-color:#e0d5f1;color:#6541a5}
+html[data-theme="light"] .secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+html[data-theme="light"] .note{background:#f5f1fc;color:#655d72}
+html[data-theme="light"] .breakdown{background:#fff;border-color:var(--line);color:var(--ink)}
+html[data-theme="light"] .stepdot{background:#e8e2f1}
+html[data-theme="light"] .stepdot.active{background:#8b5cf6}
+html[data-theme="light"] .welcome-specs{background:#e6e1ef;border-color:#e6e1ef}
+html[data-theme="light"] .welcome-specs>div{background:#faf9fd}
+html[data-theme="light"] .eyebrow,html[data-theme="light"] .wizardhead small{color:#7651c9}
+html[data-theme="light"] .gw-report-head{background:#fff;color:#282333;border-color:var(--line)}
+html[data-theme="light"] #gw-report-screen{background:#f4f2f8;color:#282333}
+html[data-theme="light"] .gw-report-preview{background:#fff;border-color:var(--line)}
+html[data-theme="light"] .gw-report-meta{background:#fff;border-color:var(--line)}
+html[data-theme="light"] .gw-report-meta span{color:#777184}
+html[data-theme="light"] .gw-report-actions .gw-report-share{background:#eee8ff;color:#563b91;border-color:#d9cef0}
+html[data-theme="light"] .gw-report-back{background:#eee8ff;color:#563b91;border-color:#d9cef0}
+.gw-theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:42px;height:42px;padding:0 11px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);transition:background .2s,border-color .2s,transform .2s}
+.gw-theme-toggle:active{transform:scale(.96)}
+.gw-theme-toggle svg{width:19px;height:19px;display:block}
+.gw-theme-toggle span{font-size:11px;font-weight:700}
+@media(max-width:420px){.gw-theme-toggle{min-width:40px;width:40px;padding:0}.gw-theme-toggle span{display:none}}
 </style>
 
 <style id="gw-report-style">
@@ -549,6 +599,15 @@ button,input,select{font-family:inherit}
 #gw-report-status{font-size:12px;line-height:1.8;color:#bdb2d7;text-align:center;margin:14px 0}
 @media(max-width:420px){.gw-report-actions{grid-template-columns:1fr}.gw-report-title h1{font-size:22px}}
 </style>
+
+<script>
+(function(){
+ try{
+  var saved=localStorage.getItem('gramWeaveTheme');
+  document.documentElement.setAttribute('data-theme',saved==='light'?'light':'dark');
+ }catch(e){document.documentElement.setAttribute('data-theme','dark');}
+})();
+</script>
 </head>
 <body>
 
@@ -570,7 +629,10 @@ button,input,select{font-family:inherit}
 <header class="top">
  <div class="brand"><div class="mark"><img src="file_00000000ace88210b5975889446341b5.png" alt="" aria-hidden="true"></div><div><div class="brandname">Gram Weave</div><div class="tag">TEXTILE ENGINEERING TOOL</div></div></div>
  <div class="topactions">
- <button class="iconbtn" type="button" onclick="openHelp()" aria-label="راهنما" title="راهنما"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.3-1.8 2.8M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+ <button class="gw-theme-toggle" id="gw-theme-toggle" type="button" onclick="toggleGramWeaveTheme()" aria-label="تغییر به حالت روشن" title="حالت روشن">
+ <svg id="gw-theme-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span id="gw-theme-label">حالت روشن</span>
+</button>
+<button class="iconbtn" type="button" onclick="openHelp()" aria-label="راهنما" title="راهنما"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.3-1.8 2.8M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
  <button class="iconbtn exitbtn" id="exitBtn" type="button" onclick="exitWizard()" aria-label="خروج از محاسبه" title="خروج"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5.8A1.8 1.8 0 0 0 4 5.8v12.4A1.8 1.8 0 0 0 5.8 20H10M14 8l4 4-4 4M18 12H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  </div>
 </header>
@@ -1153,6 +1215,34 @@ function calculateWizard(){
  if(seen){intro.remove();return;}
  window.setTimeout(window.dismissGwIntro,reduced?180:3100);
 })();
+
+function applyGramWeaveTheme(theme){
+ const selected=theme==='light'?'light':'dark';
+ document.documentElement.setAttribute('data-theme',selected);
+ const button=document.getElementById('gw-theme-toggle');
+ const label=document.getElementById('gw-theme-label');
+ const icon=document.getElementById('gw-theme-icon');
+ const next=selected==='dark'?'light':'dark';
+ if(button){
+  button.setAttribute('aria-label',next==='light'?'تغییر به حالت روشن':'تغییر به حالت شب');
+  button.title=next==='light'?'حالت روشن':'حالت شب';
+ }
+ if(label)label.textContent=next==='light'?'حالت روشن':'حالت شب';
+ if(icon){
+  icon.innerHTML=selected==='dark'
+   ?'<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+   :'<path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+ }
+}
+function toggleGramWeaveTheme(){
+ const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+ applyGramWeaveTheme(next);
+ try{localStorage.setItem('gramWeaveTheme',next);}catch(e){}
+}
+document.addEventListener('DOMContentLoaded',function(){
+ applyGramWeaveTheme(document.documentElement.getAttribute('data-theme')||'dark');
+});
+
 </script>
 
 </body>
