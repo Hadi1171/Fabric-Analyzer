@@ -628,6 +628,14 @@ html[data-theme="light"] .note{color:#40384d}
 .gw-report-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gw-report-actions button{border:0;border-radius:13px;padding:15px 10px;background:linear-gradient(135deg,#b9a3ff,#8968e7);color:#17121f;font:800 13px inherit}.gw-report-actions .gw-report-share{background:#252130;color:#eee8ff;border:1px solid #49405f}.gw-report-actions button:disabled{opacity:.55}
 #gw-report-status{font-size:12px;line-height:1.8;color:#bdb2d7;text-align:center;margin:14px 0}
 @media(max-width:420px){.gw-report-actions{grid-template-columns:1fr}.gw-report-title h1{font-size:22px}}
+
+/* Compact quantity controls and result edit actions */
+.yarn-qty-control{gap:7px;padding:3px}
+.yarn-qty-control button{width:24px;height:24px;font-size:15px;border-radius:6px}
+.yarn-qty-value{min-width:17px;font-size:12px}
+.yarn-remove-btn{padding:4px 7px;font-size:9px}
+.wizardpage#page6 .wizardnav .secondary{min-height:34px;padding:7px 10px;font-size:10px;border-radius:8px;flex:0 1 auto}
+@media(max-width:560px){.yarn-qty-control button{width:25px;height:25px}.wizardpage#page6 .wizardnav .secondary{min-height:32px;padding:6px 8px;font-size:10px}}
 </style>
 
 <script>
@@ -678,7 +686,7 @@ html[data-theme="light"] .note{color:#40384d}
    <div class="field"><label>تعداد سیستم‌های پود</label><input id="weftN" type="number" min="1" max="12" value="1" placeholder="مثلاً ۱"></div>
    <div class="field"><label>تراکم کل پود</label><input id="weftD" type="number" min="0.01" step="any" placeholder="مثلاً ۲۴"><div class="hint">پود در هر سانتی‌متر</div></div>
   </div><div class="error" id="weftSetupError"></div><div class="wizardnav"><button class="secondary" onclick="goStep(1)">قبلی</button><button class="primary" onclick="prepareYarns()">ادامه به مشخصات تار <span class="btn-arrow">←</span></button></div></section>
-  <section class="wizardpage" id="page3"><p class="modalintro">نام نخ، نمره و واحد اندازه‌گیری هر سیستم تار را مشخص کنید.</p><div class="yarnlist" id="warpList"></div><div class="error" id="warpYarnError"></div><div class="wizardnav"><button class="secondary" onclick="goStep(2)">قبلی</button><button class="primary" onclick="validateYarnStep('warp',4)">ادامه به مشخصات پود <span class="btn-arrow">←</span></button></div></section>
+  <section class="wizardpage" id="page3"><p class="modalintro">نام نخ، نمره و واحد اندازه‌گیری هر سیستم تار را مشخص کنید.</p><div class="yarnlist" id="warpList"></div><div class="error" id="warpYarnError"></div><div class="wizardnav"><button class="secondary" onclick="goStep(2)">قبلی</button><button class="primary" onclick="validateYarnStep('warp',window.GW_pendingYarnEdits&&window.GW_pendingYarnEdits.weft?4:5)">ادامه به مشخصات پود <span class="btn-arrow">←</span></button></div></section>
   <section class="wizardpage" id="page4"><p class="modalintro">نام نخ، نمره و واحد اندازه‌گیری هر سیستم پود را مشخص کنید.</p><div class="yarnlist" id="weftList"></div><div class="error" id="yarnError"></div><div class="wizardnav"><button class="secondary" onclick="goStep(3)">قبلی</button><button class="primary" onclick="validateYarnStep('weft',5)">ادامه به عرض پارچه <span class="btn-arrow">←</span></button></div></section>
   <section class="wizardpage" id="page5"><p class="modalintro">عرض پارچه را بر حسب سانتی‌متر وارد کنید. طول مبنای محاسبه ثابت و برابر یک متر است.</p><div class="fields"><div class="field"><label>عرض پارچه</label><input id="width" type="number" min="0.01" step="any" placeholder="مثلاً ۱۵۰"><div class="hint">سانتی‌متر</div></div></div><div class="error" id="widthError"></div><div class="wizardnav"><button class="secondary" onclick="goStep(4)">قبلی</button><button class="primary" onclick="calculateWizard()">محاسبه وزن <span class="btn-arrow">←</span></button></div></section>
   <section class="wizardpage" id="page6"><div id="result" class="result" style="display:none!important"></div><div id="wizardResult"></div><div class="wizardnav"><button class="secondary" onclick="goStep(1)">ویرایش جزئیات</button><button class="secondary" onclick="goStep(5)">ویرایش عرض</button><button class="primary" onclick="resetWizard()">محاسبه جدید</button></div></section>
@@ -892,7 +900,7 @@ function saveDedicatedReport(){
 function shareDedicatedReport(){saveDedicatedReport();document.getElementById('gw-report-status').textContent='گزارش ذخیره شد؛ می‌توانی آن را از گالری گوشی به اشتراک بگذاری.'}
 
 function exitWizard(){document.getElementById('wizard').classList.remove('show');document.getElementById('welcome').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
-function startWizard(){document.getElementById('welcome').style.display='none';document.getElementById('wizard').classList.add('show');goStep(1)}
+function startWizard(){document.getElementById('welcome').style.display='none';document.getElementById('wizard').classList.add('show');window.GW_lastYarnCounts={warp:val('warpN'),weft:val('weftN')};window.GW_pendingYarnEdits={warp:true,weft:true};goStep(1)}
 function validateSetupAndGo(next){
  const wn=val('warpN'),wd=val('warpD'),err=document.getElementById('mainError');
  err.classList.remove('show');
@@ -1035,7 +1043,17 @@ function prepareYarns(){
  const wn=val('warpN'),fn=val('weftN'),wd=val('warpD'),fd=val('weftD'),err=document.getElementById('weftSetupError');
  err.classList.remove('show');
  if(!Number.isInteger(wn)||!Number.isInteger(fn)||wn<1||fn<1||wn>12||fn>12||wd<=0||fd<=0){err.textContent='تعداد سیستم‌ها باید بین ۱ تا ۱۲ و تراکم‌ها باید بیشتر از صفر باشند.';err.classList.add('show');return}
- // Do not silently rewrite existing yarn quantities when system counts change.
+ const firstSetup=!document.querySelector('#warpList .yarn')&&!document.querySelector('#weftList .yarn');
+ const previous=window.GW_lastYarnCounts||{warp:wn,weft:fn};
+ const pending={
+  warp:firstSetup||wn!==previous.warp,
+  weft:firstSetup||fn!==previous.weft
+ };
+ // If the user opened the details editor without changing counts, keep the normal full review flow.
+ if(!pending.warp&&!pending.weft){pending.warp=true;pending.weft=true;}
+ window.GW_pendingYarnEdits=pending;
+ window.GW_lastYarnCounts={warp:wn,weft:fn};
+ // Keep every existing yarn name, count, unit and allocation unchanged.
  for(const side of ['warp','weft']){
   const list=document.getElementById(side+'List');
   if(!list.querySelector('.yarn'))list.innerHTML=cards(side,yarnExpectedCount(side));
@@ -1043,7 +1061,7 @@ function prepareYarns(){
  }
  document.getElementById('yarnError').classList.remove('show');
  document.getElementById('warpYarnError').classList.remove('show');
- goStep(3);
+ goStep(pending.warp?3:4);
 }
 function goStep(n){
  document.querySelectorAll('.wizardpage').forEach(p=>p.classList.remove('active'));
