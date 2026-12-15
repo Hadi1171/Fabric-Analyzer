@@ -985,8 +985,8 @@ function yarnCardMarkup(side,index,qty){
     '<div class="unit-menu" hidden>'+units.map(u=>'<button type="button" class="unit-option" data-value="'+u[0]+'" onclick="chooseUnit(this)"><span>'+u[1]+'</span><i></i></button>').join('')+'</div></div></div>'+
   '</div>'+
   '<div class="yarn-qty"><span class="yarn-qty-label">تعداد سیستم با این مشخصات</span><div class="yarn-qty-control">'+
-   '<button type="button" aria-label="کاهش تعداد" onclick="changeYarnQty(this,-1,\''+side+'\')">−</button><b class="yarn-qty-value">'+fmt(qty,0)+'</b>'+
-   '<button type="button" aria-label="افزایش تعداد" onclick="changeYarnQty(this,1,\''+side+'\')">+</button></div></div>'+
+   '<button type="button" aria-label="کاهش تعداد" '+(qty<=1?'disabled':'')+' onclick="changeYarnQty(this,-1,\''+side+'\')">−</button><b class="yarn-qty-value">'+fmt(qty,0)+'</b>'+
+   '<button type="button" aria-label="افزایش تعداد" disabled onclick="changeYarnQty(this,1,\''+side+'\')">+</button></div></div>'+
  '</div>';
 }
 function updateYarnGroupUI(side){
@@ -1009,7 +1009,7 @@ function updateYarnGroupUI(side){
 }
 function cards(side,n){
  return yarnCardMarkup(side,1,n)+
-  '<div class="yarn-group-footer"><span class="yarn-count-status"></span><button class="yarn-add-btn" type="button" onclick="addYarnGroup(\''+side+'\')">＋ افزودن نخ جدید</button></div>';
+  '<div class="yarn-group-footer"><span class="yarn-count-status">تعداد تخصیص‌یافته: <b>'+fmt(n,0)+' از '+fmt(n,0)+'</b> · تکمیل شد</span><button class="yarn-add-btn" type="button" '+(n<=1?'disabled':'')+' onclick="addYarnGroup(\''+side+'\')">＋ افزودن نخ جدید</button></div>';
 }
 function changeYarnQty(button,delta,side){
  const card=button.closest('.yarn'),qty=Number(card.dataset.qty)||0;
