@@ -651,7 +651,7 @@ html[data-theme="light"] .gw-report-back{background:#eee8ff;color:#563b91;border
   <section class="wizardpage" id="page3"><p class="modalintro">نام نخ، نمره و واحد اندازه‌گیری هر سیستم تار را مشخص کنید.</p><div class="yarnlist" id="warpList"></div><div class="error" id="warpYarnError"></div><div class="wizardnav"><button class="secondary" onclick="goStep(2)">قبلی</button><button class="primary" onclick="validateYarnStep('warp',4)">ادامه به مشخصات پود <span class="btn-arrow">←</span></button></div></section>
   <section class="wizardpage" id="page4"><p class="modalintro">نام نخ، نمره و واحد اندازه‌گیری هر سیستم پود را مشخص کنید.</p><div class="yarnlist" id="weftList"></div><div class="error" id="yarnError"></div><div class="wizardnav"><button class="secondary" onclick="goStep(3)">قبلی</button><button class="primary" onclick="validateYarnStep('weft',5)">ادامه به عرض پارچه <span class="btn-arrow">←</span></button></div></section>
   <section class="wizardpage" id="page5"><p class="modalintro">عرض پارچه را بر حسب سانتی‌متر وارد کنید. طول مبنای محاسبه ثابت و برابر یک متر است.</p><div class="fields"><div class="field"><label>عرض پارچه</label><input id="width" type="number" min="0.01" step="any" placeholder="مثلاً ۱۵۰"><div class="hint">سانتی‌متر</div></div></div><div class="error" id="widthError"></div><div class="wizardnav"><button class="secondary" onclick="goStep(4)">قبلی</button><button class="primary" onclick="calculateWizard()">محاسبه وزن <span class="btn-arrow">←</span></button></div></section>
-  <section class="wizardpage" id="page6"><div id="result" class="result" style="display:none!important"></div><div id="wizardResult"></div><div class="wizardnav"><button class="secondary" onclick="goStep(5)">ویرایش عرض</button><button class="primary" onclick="resetWizard()">محاسبه جدید</button></div></section>
+  <section class="wizardpage" id="page6"><div id="result" class="result" style="display:none!important"></div><div id="wizardResult"></div><div class="wizardnav"><button class="secondary" onclick="goStep(1)">ویرایش جزئیات</button><button class="secondary" onclick="goStep(5)">ویرایش عرض</button><button class="primary" onclick="resetWizard()">محاسبه جدید</button></div></section>
  </div>
 </div>
 </div>
@@ -762,8 +762,8 @@ function calculate(){
  const summary=sortedGroups.map(g=>'<div class="item"><span>مصرف '+escapeHTML(groupLabel(g))+'</span><b>'+fmt(g.weight,3)+' گرم</b></div>').join('');
  const detail=systems.map(s=>'<div class="item"><span>'+(s.side==='warp'?'تار ':'پود ')+fmt(s.index,0)+' · '+escapeHTML(s.type)+' ('+s.unit+' '+fmt(s.number,3)+')</span><b>'+fmt(s.weight,3)+' g</b></div>').join('');
  const sentence=sortedGroups.map(g=>'<strong>'+escapeHTML(groupLabel(g))+'</strong>: '+fmt(g.weight,3)+' گرم').join('، ');
- const resultHtml='<div class="resulttop"><small>وزن کل پارچه با احتساب ۷٪ ضایعات</small><div class="total">'+fmt(total,3)+' g</div><p>عرض پارچه: '+fmt(width,2)+' سانتی‌متر · طول مبنا: ۱ متر</p></div><div class="breakdown"><h3>مصرف هر نوع نخ</h3>'+summary+'</div><div class="breakdown"><h3>جزئیات سیستم‌ها</h3>'+detail+'</div><div class="sentence">در طول مبنای محاسبه با عرض '+fmt(width,2)+' سانتی‌متر به کار رفته است:<br>'+sentence+'.</div><button class="primary export-jpeg" type="button" onclick="exportJpeg()">دریافت گزارش تصویری JPEG <span class="btn-arrow">↗</span></button>';
- window.lastCalculation={total,width,warpDensity,weftDensity,systems:systems.map(x=>({...x})),groups:sortedGroups.map(g=>({...g,label:groupLabel(g)}))};
+ const resultHtml='<div class="resulttop"><small>وزن کل پارچه با احتساب ۷٪ ضایعات</small><div class="total">'+fmt(total,3)+' g</div><div class="net-total" style="font-size:11px;color:#c4cdd1;margin-top:-3px;margin-bottom:10px">وزن بدون احتساب ضایعات: '+fmt(netTotal,3)+' گرم</div><p>عرض پارچه: '+fmt(width,2)+' سانتی‌متر · طول مبنا: ۱ متر</p></div><div class="breakdown"><h3>مصرف هر نوع نخ</h3>'+summary+'</div><div class="breakdown"><h3>جزئیات سیستم‌ها</h3>'+detail+'</div><div class="sentence">در طول مبنای محاسبه با عرض '+fmt(width,2)+' سانتی‌متر به کار رفته است:<br>'+sentence+'.</div><button class="primary export-jpeg" type="button" onclick="exportJpeg()">دریافت گزارش تصویری JPEG <span class="btn-arrow">↗</span></button>';
+ window.lastCalculation={total,netTotal,width,warpDensity,weftDensity,systems:systems.map(x=>({...x})),groups:sortedGroups.map(g=>({...g,label:groupLabel(g)}))};
  const html=resultHtml;
  const result=document.getElementById('result');result.innerHTML=html;result.classList.add('show');result.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -790,8 +790,9 @@ function exportJpeg(){
  txt('گزارش مستقل محاسبه وزن · طول مبنا ۱ متر',W-pad,265,25,'#c5bfd5',500);
  // Main total card
  rr(pad,375,W-2*pad,240,20,C.paper,C.line);
- txt('وزن کل نظری پارچه',W-pad-42,430,27,C.muted,600);
- txt(number(data.total)+' گرم',W-pad-42,520,62,'#c4b5fd',800);
+ txt('وزن کل پارچه با احتساب ۷٪ ضایعات',W-pad-42,418,27,C.muted,600);
+ txt(number(data.total)+' گرم',W-pad-42,492,62,'#c4b5fd',800);
+ txt('وزن بدون احتساب ضایعات: '+number(data.netTotal)+' گرم',W-pad-42,555,22,C.muted,500);
  txt('عرض پارچه: '+number(data.width)+' سانتی‌متر',pad+42,520,27,C.ink,600,'left');
  // Specifications
  txt('مشخصات محاسبه',W-pad,700,32,C.green,800);
@@ -977,9 +978,12 @@ function prepareYarns(){
  const wn=val('warpN'),fn=val('weftN'),wd=val('warpD'),fd=val('weftD'),err=document.getElementById('weftSetupError');
  err.classList.remove('show');
  if(!Number.isInteger(wn)||!Number.isInteger(fn)||wn<1||fn<1||wn>12||fn>12||wd<=0||fd<=0){err.textContent='تعداد سیستم‌ها باید بین ۱ تا ۱۲ و تراکم‌ها باید بیشتر از صفر باشند.';err.classList.add('show');return}
- document.getElementById('warpList').innerHTML=cards('warp',wn);
- document.getElementById('weftList').innerHTML=cards('weft',fn);
+ // Keep existing yarn specifications when the system count is unchanged.
+ const warpList=document.getElementById('warpList'),weftList=document.getElementById('weftList');
+ if(!warpList.querySelector('.yarn')||yarnAssignedCount('warp')!==wn)warpList.innerHTML=cards('warp',wn);
+ if(!weftList.querySelector('.yarn')||yarnAssignedCount('weft')!==fn)weftList.innerHTML=cards('weft',fn);
  document.getElementById('yarnError').classList.remove('show');
+ document.getElementById('warpYarnError').classList.remove('show');
  goStep(3);
 }
 function goStep(n){
@@ -1161,7 +1165,7 @@ function calculate(){
    }
   }
  }
- const total=systems.reduce((a,s)=>a+s.weight,0),groups=new Map();
+ const total=systems.reduce((a,s)=>a+s.weight,0),netTotal=total/WASTE_FACTOR,groups=new Map();
  systems.forEach(s=>{
   const key=JSON.stringify([s.type,s.number,s.unit]);
   if(!groups.has(key))groups.set(key,{type:s.type,number:s.number,unit:s.unit,weight:0});
