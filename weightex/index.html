@@ -579,6 +579,36 @@ html[data-theme="light"] .gw-report-meta{background:#fff;border-color:var(--line
 html[data-theme="light"] .gw-report-meta span{color:#777184}
 html[data-theme="light"] .gw-report-actions .gw-report-share{background:#eee8ff;color:#563b91;border-color:#d9cef0}
 html[data-theme="light"] .gw-report-back{background:#eee8ff;color:#563b91;border-color:#d9cef0}
+/* Readability and compact yarn controls refinement */
+.yarn-group-footer{padding:7px 9px;gap:7px;margin-top:8px;min-height:36px}
+.yarn-count-status{font-size:9px;line-height:1.35;white-space:nowrap}
+.yarn-add-btn{font-size:10px;padding:5px 9px;border-radius:7px;min-height:28px}
+@media(max-width:420px){
+ .yarn-group-footer{align-items:center;flex-direction:row;justify-content:space-between}
+ .yarn-add-btn{width:auto;flex:none}
+ .yarn-count-status{white-space:normal}
+}
+html[data-theme="light"]{
+ --ink:#191522;--muted:#514b5d;--line:#d8d2e2;
+}
+html[data-theme="light"] .tag,
+html[data-theme="light"] .hint,
+html[data-theme="light"] .modalintro,
+html[data-theme="light"] .wizardpage p,
+html[data-theme="light"] .yarn-group-subtitle,
+html[data-theme="light"] .yarn-qty-label,
+html[data-theme="light"] .yarn-count-status,
+html[data-theme="light"] .gw-report-meta span{color:#514b5d!important}
+html[data-theme="light"] .field label,
+html[data-theme="light"] .yarnfield label,
+html[data-theme="light"] .systemtitle,
+html[data-theme="light"] .wizardpage,
+html[data-theme="light"] .card p,
+html[data-theme="light"] .welcome p{color:#292333}
+html[data-theme="light"] input::placeholder{color:#777184!important;opacity:1}
+html[data-theme="light"] .yarn-count-status b{color:#4b278f!important}
+html[data-theme="light"] .error{color:#a51d35}
+html[data-theme="light"] .note{color:#40384d}
 .gw-theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:42px;height:42px;padding:0 11px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);transition:background .2s,border-color .2s,transform .2s}
 .gw-theme-toggle:active{transform:scale(.96)}
 .gw-theme-toggle svg{width:19px;height:19px;display:block}
