@@ -1166,7 +1166,7 @@ function updateYarnGroupUI(side){
 }
 function cards(side,n){
  return yarnCardMarkup(side,1,1)+
-  '<div class="yarn-group-footer"><span class="yarn-count-status">تعداد تخصیص‌یافته: <b>۱ از '+fmt(n,0)+'</b></span><button class="yarn-add-btn" type="button" '+(n<=1?'disabled style="display:none"':'')+' onclick="addYarnGroup(\\''+side+'\\')">＋ نخ جدید</button></div>';
+  '<div class="yarn-group-footer"><span class="yarn-count-status">تعداد تخصیص‌یافته: <b>۱ از '+fmt(n,0)+'</b></span><button class="yarn-add-btn" type="button" '+(n<=1?'disabled style="display:none"':'')+' onclick="addYarnGroup(\''+side+'\')">＋ نخ جدید</button></div>';
 }
 function changeYarnQty(button,delta,side){
  const card=button.closest('.yarn'),qty=Number(card.dataset.qty)||0;
